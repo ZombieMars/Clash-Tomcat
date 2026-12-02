@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clash Tomcat</title>
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <img src="/icon.svg" alt="Clash Tomcat" class="brand-logo" />
+        <div class="brand-text">
+          <div class="brand-title">Clash Tomcat</div>
+          <div class="brand-sub">Mihomo Linux</div>
+        </div>
+      </div>
+
+      <nav class="nav-list" id="nav-list">
+        <button class="nav-item active" data-page="home">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+          <span data-i18n="nav_home">概览</span>
+        </button>
+        <button class="nav-item" data-page="proxies">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4m-3.5-6.5l-2.8 2.8m-5.4 5.4l-2.8 2.8m0-11l2.8 2.8m5.4 5.4l2.8 2.8"/></svg>
+          <span data-i18n="nav_proxies">代理</span>
+        </button>
+        <button class="nav-item" data-page="profiles">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
+          <span data-i18n="nav_profiles">订阅</span>
+        </button>
+        <button class="nav-item" data-page="connections">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17l9.2-9.2M17 17V7H7"/></svg>
+          <span data-i18n="nav_connections">连接</span>
+        </button>
+        <button class="nav-item" data-page="rules">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>
+          <span data-i18n="nav_rules">规则</span>
+        </button>
+        <button class="nav-item" data-page="logs">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+          <span data-i18n="nav_logs">日志</span>
+        </button>
+        <button class="nav-item" data-page="sitetest">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          <span data-i18n="nav_sitetest">网站测试</span>
+        </button>
+        <button class="nav-item" data-page="settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span data-i18n="nav_settings">设置</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="core-badge" id="sidebar-core-badge">
+          <span class="dot" id="core-status-dot"></span>
+          <div class="core-badge-info">
+            <div class="core-name">Mihomo Core</div>
+            <div class="core-ver" id="sidebar-core-ver">--</div>
+          </div>
+        </div>
+        <div class="sidebar-actions">
+          <button class="icon-btn" id="btn-theme-toggle" title="切换主题 / Theme">◐</button>
+          <button class="icon-btn" id="btn-lang-toggle" title="语言 / Language">中/EN</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-area">
+      <!-- HOME PAGE -->
+      <section class="page active" id="page-home">
+        <div class="page-header">
+          <h1 data-i18n="home_title">概览</h1>
+          <div class="header-actions">
+            <span class="pill" id="home-arch-pill">arch: --</span>
+            <button class="btn btn-secondary" id="btn-home-restart" data-i18n="btn_restart_core">重启内核</button>
+          </div>
+        </div>
+
+        <div class="alert-banner hidden" id="core-missing-banner">
+          <div>
+            <strong data-i18n="core_missing_title">未检测到 Mihomo 代理内核</strong>
+            <div class="muted" data-i18n="core_missing_desc">请点击右侧按钮自动下载适配当前架构的最新 Mihomo 内核，或在终端运行 install.sh。</div>
+          </div>
+          <button class="btn btn-primary" id="btn-banner-download-core" data-i18n="btn_download_core">下载 Mihomo 内核</button>
+        </div>
+
+        <div class="alert-banner hidden" id="core-error-banner">
+          <div>
+            <strong>Mihomo 内核提示 / Core Warning</strong>
+            <div class="muted small mono" id="core-error-text"></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <!-- Proxy Mode Card -->
+          <div class="card">
+            <div class="card-title" data-i18n="card_proxy_mode">代理模式</div>
+            <div class="segmented" id="home-mode-switch">
+              <button class="seg-btn" data-mode="rule" data-i18n="mode_rule">规则 Rule</button>
+              <button class="seg-btn" data-mode="global" data-i18n="mode_global">全局 Global</button>
+              <button class="seg-btn" data-mode="direct" data-i18n="mode_direct">直连 Direct</button>
+            </div>
+            <p class="muted small mt-10" id="mode-hint-text">规则模式：按订阅分流规则智能决定直连或代理。</p>
+          </div>
+
+          <!-- Network Proxy Toggles Card -->
+          <div class="card">
+            <div class="card-title" data-i18n="card_network_proxy">网络接管</div>
+            <div class="toggle-row">
+              <div>
+                <div class="toggle-label" data-i18n="sys_proxy_label">系统代理 (System Proxy)</div>
+                <div class="muted small" id="sys-proxy-sub">GNOME / KDE 桌面全局代理</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="toggle-sys-proxy" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="divider"></div>
+            <div class="toggle-row">
+              <div>
+                <div class="toggle-label">
+                  <span data-i18n="tun_label">TUN 模式 (虚拟网卡)</span>
+                  <span class="badge hidden" id="tun-cap-badge">未授权</span>
+                </div>
+                <div class="muted small" id="tun-sub">接管全部 TCP/UDP/ICMP 流量</div>
+              </div>
+              <div class="row-gap">
+                <button class="btn btn-xs btn-warning hidden" id="btn-auth-tun" data-i18n="btn_auth_tun">授权 TUN</button>
+                <label class="switch">
+                  <input type="checkbox" id="toggle-tun" />
+                  <span class="slider"></span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Traffic & Status Cards -->
+        <div class="grid-4 mt-16">
+          <div class="card stat-card">
+            <div class="muted small" data-i18n="stat_upload">上传速率</div>
+            <div class="stat-val" id="stat-up">0 B/s</div>
+          </div>
+          <div class="card stat-card">
+            <div class="muted small" data-i18n="stat_download">下载速率</div>
+            <div class="stat-val" id="stat-down">0 B/s</div>
+          </div>
+          <div class="card stat-card">
+            <div class="muted small" data-i18n="stat_memory">内存占用</div>
+            <div class="stat-val" id="stat-mem">0 MB</div>
+          </div>
+          <div class="card stat-card">
+            <div class="muted small" data-i18n="stat_port">混合代理端口</div>
+            <div class="stat-val" id="stat-port">7897</div>
+          </div>
+        </div>
+
+        <div class="grid-2 mt-16">
+          <!-- Active Profile Card -->
+          <div class="card">
+            <div class="card-header-row">
+              <div class="card-title" data-i18n="card_active_profile">当前订阅配置</div>
+              <button class="btn btn-xs btn-secondary" id="btn-home-goto-profiles" data-i18n="btn_manage">管理订阅</button>
+            </div>
+            <div id="home-active-profile-box" class="mt-8">
+              <div class="muted" data-i18n="no_active_profile">暂未导入订阅配置，请前往“订阅”页面导入 URL。</div>
+            </div>
+          </div>
+
+          <!-- Terminal Proxy Helper Card -->
+          <div class="card">
+            <div class="card-header-row">
+              <div class="card-title" data-i18n="card_terminal_proxy">终端代理命令</div>
+              <button class="btn btn-xs btn-primary" id="btn-copy-env" data-i18n="btn_copy">复制命令</button>
+            </div>
+            <p class="muted small mt-8" data-i18n="terminal_proxy_desc">在 Ubuntu 终端执行以下命令即可让 curl / git / apt / pip 走代理：</p>
+            <pre class="code-box" id="terminal-proxy-cmd">export http_proxy=http://127.0.0.1:7897 https_proxy=http://127.0.0.1:7897 all_proxy=socks5://127.0.0.1:7897</pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- PROXIES PAGE -->
+      <section class="page" id="page-proxies">
+        <div class="page-header">
+          <h1 data-i18n="nav_proxies">代理</h1>
+          <div class="header-actions">
+            <div class="segmented segmented-sm" id="proxies-mode-switch">
+              <button class="seg-btn" data-mode="rule" data-i18n="mode_rule_short">规则</button>
+              <button class="seg-btn" data-mode="global" data-i18n="mode_global_short">全局</button>
+              <button class="seg-btn" data-mode="direct" data-i18n="mode_direct_short">直连</button>
+            </div>
+            <input type="text" id="proxy-search" class="input input-sm" placeholder="搜索节点..." />
+          </div>
+        </div>
+        <div id="proxies-container" class="proxies-container"></div>
+      </section>
+
+      <!-- PROFILES PAGE -->
+      <section class="page" id="page-profiles">
+        <div class="page-header">
+          <h1 data-i18n="nav_profiles">订阅</h1>
+          <div class="header-actions">
+            <button class="btn btn-secondary" id="btn-open-local-import" data-i18n="btn_import_local">本地 / YAML 导入</button>
+            <button class="btn btn-secondary" id="btn-update-all-profiles" data-i18n="btn_update_all">全部更新</button>
+          </div>
+        </div>
+
+        <div class="card import-bar">
+          <input type="text" id="sub-url-input" class="input" placeholder="输入 Clash / Mihomo 订阅链接 (https://...)" />
+          <input type="text" id="sub-name-input" class="input input-name" placeholder="名称 (可选)" />
+          <label class="checkbox-inline" title="通过当前代理下载订阅">
+            <input type="checkbox" id="sub-use-proxy" />
+            <span data-i18n="use_proxy">走代理</span>
+          </label>
+          <button class="btn btn-primary" id="btn-import-url" data-i18n="btn_import">导入</button>
+        </div>
+
+        <div id="profiles-grid" class="profiles-grid mt-16"></div>
+      </section>
+
+      <!-- CONNECTIONS PAGE -->
+      <section class="page" id="page-connections">
+        <div class="page-header">
+          <h1 data-i18n="nav_connections">连接</h1>
+          <div class="header-actions">
+            <span class="pill" id="conn-summary-pill">0 连接</span>
+            <input type="text" id="conn-search" class="input input-sm" placeholder="过滤域名 / 进程 / 节点..." />
+            <button class="btn btn-danger btn-sm" id="btn-close-all-conns" data-i18n="btn_close_all">全部断开</button>
+          </div>
+        </div>
+        <div class="card table-card">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th data-i18n="col_host">目标主机</th>
+                <th data-i18n="col_network">类型</th>
+                <th data-i18n="col_rule">规则</th>
+                <th data-i18n="col_chains">代理链路</th>
+                <th data-i18n="col_traffic">上传 / 下载</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="connections-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- RULES PAGE -->
+      <section class="page" id="page-rules">
+        <div class="page-header">
+          <h1 data-i18n="nav_rules">规则</h1>
+          <div class="header-actions">
+            <span class="pill" id="rules-count-pill">0</span>
+            <input type="text" id="rules-search" class="input input-sm" placeholder="搜索规则..." />
+          </div>
+        </div>
+        <div class="card table-card">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th data-i18n="col_rule_type">类型</th>
+                <th data-i18n="col_payload">匹配内容</th>
+                <th data-i18n="col_policy">目标策略</th>
+              </tr>
+            </thead>
+            <tbody id="rules-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- LOGS PAGE -->
+      <section class="page" id="page-logs">
+        <div class="page-header">
+          <h1 data-i18n="nav_logs">日志</h1>
+          <div class="header-actions">
+            <select id="log-level-filter" class="input input-sm">
+              <option value="all">All</option>
+              <option value="info">Info</option>
+              <option value="warning">Warning</option>
+              <option value="error">Error</option>
+              <option value="debug">Debug</option>
+            </select>
+            <button class="btn btn-secondary btn-sm" id="btn-pause-logs">暂停</button>
+            <button class="btn btn-secondary btn-sm" id="btn-clear-logs" data-i18n="btn_clear">清空</button>
+          </div>
+        </div>
+        <div class="card log-box" id="logs-container"></div>
+      </section>
+
+      <!-- SITE CONNECTIVITY TEST PAGE -->
+      <section class="page" id="page-sitetest">
+        <div class="page-header">
+          <h1 data-i18n="sitetest_title">网站连通性测试</h1>
+          <div class="header-actions">
+            <span class="pill" id="sitetest-summary-pill">待测试</span>
+            <label class="checkbox-inline">
+              <input type="checkbox" id="sitetest-use-proxy" checked />
+              <span id="sitetest-proxy-label">通过代理测试</span>
+            </label>
+            <button class="btn btn-primary" id="btn-run-all-sites" data-i18n="btn_test_all_sites">一键测试全部</button>
+          </div>
+        </div>
+
+        <div class="card import-bar">
+          <input type="text" id="custom-site-url" class="input" placeholder="输入自定义网站 URL (例如 https://claude.ai 或 x.com)" />
+          <input type="text" id="custom-site-name" class="input input-name" placeholder="名称 (可选)" />
+          <button class="btn btn-secondary" id="btn-test-custom-site" data-i18n="btn_test_custom">测试自定义网站</button>
+        </div>
+
+        <div id="sitetest-grid" class="sites-grid mt-16"></div>
+      </section>
+
+      <!-- SETTINGS PAGE -->
+      <section class="page" id="page-settings">
+        <div class="page-header">
+          <h1 data-i18n="nav_settings">设置</h1>
+          <div class="header-actions">
+            <button class="btn btn-primary" id="btn-save-settings" data-i18n="btn_save_settings">保存并应用</button>
+            <button class="btn btn-danger" id="btn-quit-app" data-i18n="btn_quit">退出软件</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <!-- Mihomo Settings -->
+          <div class="card form-card">
+            <div class="card-title" data-i18n="sec_mihomo_settings">Mihomo 内核设置</div>
+
+            <div class="form-row">
+              <label data-i18n="lbl_mixed_port">混合端口 (HTTP + SOCKS5)</label>
+              <input type="number" id="set-mixed-port" class="input input-sm" min="1" max="65535" />
+            </div>
+            <div class="form-row">
+              <label data-i18n="lbl_allow_lan">允许局域网连接 (Allow LAN)</label>
+              <label class="switch"><input type="checkbox" id="set-allow-lan" /><span class="slider"></span></label>
+            </div>
+            <div class="form-row">
+              <label>IPv6</label>
+              <label class="switch"><input type="checkbox" id="set-ipv6" /><span class="slider"></span></label>
+            </div>
+            <div class="form-row">
+              <label data-i18n="lbl_log_level">日志级别</label>
+              <select id="set-log-level" class="input input-sm">
+                <option value="info">info</option>
+                <option value="warning">warning</option>
+                <option value="error">error</option>
+                <option value="debug">debug</option>
+                <option value="silent">silent</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label data-i18n="lbl_controller">外部控制地址</label>
+              <input type="text" id="set-controller" class="input input-sm" />
+            </div>
+            <div class="form-row">
+              <label data-i18n="lbl_tun_stack">TUN 网络栈</label>
+              <select id="set-tun-stack" class="input input-sm">
+                <option value="mixed">mixed (推荐)</option>
+                <option value="gvisor">gvisor</option>
+                <option value="system">system</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label data-i18n="lbl_strict_route">TUN 严格路由 (Strict Route)</label>
+              <label class="switch"><input type="checkbox" id="set-strict-route" /><span class="slider"></span></label>
+            </div>
+            <div class="form-row">
+              <label data-i18n="lbl_fake_ip">TUN DNS Fake-IP</label>
+              <label class="switch"><input type="checkbox" id="set-fake-ip" /><span class="slider"></span></label>
+            </div>
+            <div class="form-row">
+              <label data-i18n="lbl_test_url">测速 URL</label>
+              <input type="text" id="set-test-url" class="input input-sm" />
+            </div>
+            <div class="form-col mt-8">
+              <label data-i18n="lbl_bypass">系统代理绕过列表 (每行一项)</label>
+              <textarea id="set-bypass" class="textarea" rows="4"></textarea>
+            </div>
+            <div class="mt-10">
+              <button class="btn btn-secondary btn-sm" id="btn-flush-fakeip" data-i18n="btn_flush_fakeip">清空 Fake-IP 缓存</button>
+            </div>
+          </div>
+
+          <!-- Clash Tomcat & Core Management -->
+          <div class="card form-card">
+            <div class="card-title" data-i18n="sec_verge_settings">客户端与内核管理</div>
+
+            <div class="form-row">
+              <label data-i18n="lbl_theme">界面主题</label>
+              <select id="set-theme" class="input input-sm">
+                <option value="light">浅色 (Light)</option>
+                <option value="dark">深色 (Dark)</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label data-i18n="lbl_language">语言 (Language)</label>
+              <select id="set-language" class="input input-sm">
+                <option value="zh">简体中文</option>
+                <option value="en">English</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label data-i18n="lbl_auto_launch">开机自动启动</label>
+              <label class="switch"><input type="checkbox" id="set-auto-launch" /><span class="slider"></span></label>
+            </div>
+            <div class="form-row">
+              <label data-i18n="lbl_silent_start">静默启动到托盘</label>
+              <label class="switch"><input type="checkbox" id="set-silent-start" /><span class="slider"></span></label>
+            </div>
+
+            <div class="divider"></div>
+            <div class="card-title" data-i18n="sec_core_mgmt">Mihomo 内核信息</div>
+            <div class="kv-row"><span class="muted">内核版本:</span><span id="set-core-ver">--</span></div>
+            <div class="kv-row"><span class="muted">系统架构:</span><span id="set-core-arch">--</span></div>
+            <div class="kv-row"><span class="muted">内核路径:</span><span id="set-core-path" class="mono small">--</span></div>
+            <div class="kv-row"><span class="muted">TUN 权限:</span><span id="set-tun-cap">--</span></div>
+
+            <div class="form-col mt-8">
+              <label data-i18n="lbl_mirror">GitHub 下载镜像前缀 (可选，例如 https://ghfast.top)</label>
+              <input type="text" id="set-mirror" class="input input-sm" placeholder="留空直连 GitHub" />
+            </div>
+
+            <div class="row-gap wrap mt-12">
+              <button class="btn btn-primary btn-sm" id="btn-download-core" data-i18n="btn_download_core">下载 / 更新 Mihomo</button>
+              <button class="btn btn-secondary btn-sm" id="btn-settings-auth-tun" data-i18n="btn_auth_tun">授权 TUN 权限</button>
+              <button class="btn btn-secondary btn-sm" id="btn-settings-restart" data-i18n="btn_restart_core">重启内核</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal: Edit Profile YAML -->
+  <div class="modal-backdrop hidden" id="modal-yaml">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h3 id="modal-yaml-title">编辑配置 YAML</h3>
+        <button class="icon-btn" id="btn-close-yaml-modal">✕</button>
+      </div>
+      <textarea id="modal-yaml-editor" class="textarea code-editor" rows="20"></textarea>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="btn-cancel-yaml">取消</button>
+        <button class="btn btn-primary" id="btn-save-yaml">保存并应用</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Import Local YAML -->
+  <div class="modal-backdrop hidden" id="modal-local-import">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>导入本地配置 / 粘贴 YAML</h3>
+        <button class="icon-btn" id="btn-close-local-modal">✕</button>
+      </div>
+      <div class="form-col">
+        <label>配置名称</label>
+        <input type="text" id="local-name-input" class="input" placeholder="例如：My Profile" />
+      </div>
+      <div class="form-col mt-10">
+        <label>选择本地 .yaml/.yml 文件 (可选)</label>
+        <input type="file" id="local-file-input" accept=".yaml,.yml,.txt" />
+      </div>
+      <div class="form-col mt-10">
+        <label>YAML 内容</label>
+        <textarea id="local-yaml-input" class="textarea code-editor" rows="12" placeholder="粘贴 Clash / Mihomo YAML 配置..."></textarea>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="btn-cancel-local">取消</button>
+        <button class="btn btn-primary" id="btn-confirm-local">确认导入</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
