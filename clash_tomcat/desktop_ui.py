@@ -43,10 +43,33 @@ def can_use_gtk_webview():
     return False
 
 
+def _compute_window_geometry():
+    """Choose a default window size that fits inside the current monitor workarea."""
+    from gi.repository import Gdk
+    default_w, default_h = 1100, 700
+    try:
+        display = Gdk.Display.get_default()
+        if display and display.get_n_monitors() > 0:
+            mon = display.get_primary_monitor() or display.get_monitor(0)
+            wa = mon.get_workarea()
+            if wa.width > 0 and wa.height > 0:
+                if wa.width <= 800 or wa.height <= 560:
+                    w = max(320, wa.width - 24)
+                    h = max(280, wa.height - 40)
+                else:
+                    w = min(default_w, max(480, int(wa.width * 0.90)))
+                    h = min(default_h, max(360, int(wa.height * 0.88)))
+                return w, h
+    except Exception:
+        pass
+    return default_w, default_h
+
+
 def run_desktop_window(service, url, silent=False):
     """Launch GTK3 WebKit2 window + optional AppIndicator tray. Blocks in Gtk.main()."""
     _configure_webkit_env()
     import gi
+    gi.require_version("Gdk", "3.0")
     gi.require_version("Gtk", "3.0")
     from gi.repository import GLib, Gtk
 
@@ -73,9 +96,10 @@ def run_desktop_window(service, url, silent=False):
         except Exception:
             continue
 
+    win_w, win_h = _compute_window_geometry()
     window = Gtk.Window(title="Clash Tomcat")
-    window.set_default_size(1120, 720)
-    window.set_size_request(860, 560)
+    window.set_default_size(win_w, win_h)
+    window.set_size_request(320, 260)
     window.set_position(Gtk.WindowPosition.CENTER)
     if os.path.isfile(ICON_PATH):
         try:
