@@ -4,14 +4,17 @@ import base64
 import json
 import os
 import shutil
+import socket
 import tempfile
 import unittest
+import urllib.error
 import urllib.request
 from unittest.mock import patch
 
 import yaml
 
 from clash_tomcat.app_service import AppService
+from clash_tomcat.cli import run_cli_command
 from clash_tomcat.config import DEFAULT_SETTINGS, build_runtime_config, get_app_dirs
 from clash_tomcat.core_manager import CoreManager
 from clash_tomcat.profile_manager import (
@@ -131,6 +134,21 @@ class TestProfiles(unittest.TestCase):
         self.assertEqual(entry["update_interval"], 12)
         self.assertEqual(entry["userinfo"]["total"], 100)
 
+    def test_import_from_url_doh_fallback_on_gaierror(self):
+        dns_err = urllib.error.URLError(socket.gaierror(-3, "Temporary failure in name resolution"))
+        with patch("urllib.request.OpenerDirector.open", side_effect=dns_err):
+            with patch.object(self.pm, "_resolve_host_via_doh", return_value="120.24.248.112") as mock_doh:
+                with patch.object(
+                    self.pm,
+                    "_fetch_via_resolved_ip",
+                    return_value=(SAMPLE_PROFILE_YAML, {"subscription-userinfo": "upload=1; download=2; total=10"}),
+                ) as mock_fetch:
+                    entry = self.pm.import_from_url("https://example.com/sub", name="DoHFallback")
+        mock_doh.assert_called_once_with("example.com")
+        mock_fetch.assert_called_once_with("https://example.com/sub", "120.24.248.112")
+        self.assertEqual(entry["name"], "DoHFallback")
+        self.assertEqual(entry["userinfo"]["total"], 10)
+
 
 class TestCoreManager(unittest.TestCase):
     def test_asset_selection_across_architectures(self):
@@ -226,6 +244,46 @@ class TestSiteTester(unittest.TestCase):
             )
             self.assertEqual(len(batch), 1)
             self.assertTrue(batch[0]["ok"])
+
+
+class TestHeadlessCli(unittest.TestCase):
+    def setUp(self):
+        self.tmpdir = tempfile.mkdtemp(prefix="cvu-cli-")
+        os.environ["CLASH_TOMCAT_HOME"] = self.tmpdir
+        self.dirs = get_app_dirs()
+
+    def tearDown(self):
+        os.environ.pop("CLASH_TOMCAT_HOME", None)
+        shutil.rmtree(self.tmpdir, ignore_errors=True)
+
+    def test_cli_offline_mode_sub_proxy_and_live_server(self):
+        # Offline mode switch & status
+        self.assertEqual(run_cli_command(["mode", "global"], dirs=self.dirs), 0)
+        self.assertEqual(run_cli_command(["mode"], dirs=self.dirs), 0)
+        self.assertEqual(run_cli_command(["status"], dirs=self.dirs), 0)
+
+        # Live server roundtrip via CLI
+        service = AppService(dirs=self.dirs)
+        server = WebUIServer(service, host="127.0.0.1", port=0)
+        url = server.start()
+        port = server.port
+        try:
+            self.assertEqual(run_cli_command(["--port", str(port), "mode", "rule"], dirs=self.dirs), 0)
+            self.assertEqual(service.settings["mode"], "rule")
+            self.assertEqual(run_cli_command(["--port", str(port), "status"], dirs=self.dirs), 0)
+
+            fake_resp = FakeHttpResponse(SAMPLE_PROFILE_YAML.encode("utf-8"), {})
+            with patch("urllib.request.OpenerDirector.open", return_value=fake_resp):
+                rc = run_cli_command(
+                    ["--port", str(port), "sub", "add", "https://example.com/sub", "--name", "CliSub"],
+                    dirs=self.dirs,
+                )
+            self.assertEqual(rc, 0)
+            self.assertEqual(run_cli_command(["--port", str(port), "sub", "list"], dirs=self.dirs), 0)
+            self.assertEqual(run_cli_command(["--port", str(port), "sub", "use", "CliSub"], dirs=self.dirs), 0)
+        finally:
+            server.stop()
+            service.stop()
 
 
 if __name__ == "__main__":

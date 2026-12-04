@@ -1,10 +1,13 @@
 """Subscription URL importer, YAML validator, and profile store."""
 
 import base64
+import http.client
 import json
 import os
 import re
 import shutil
+import socket
+import ssl
 import time
 import urllib.error
 import urllib.parse
@@ -172,6 +175,79 @@ class ProfileManager(object):
         self._save_index(items)
         return True
 
+    def _resolve_host_via_doh(self, hostname):
+        """Resolve an IPv4 address via public IP-based DoH when system DNS is broken."""
+        qname = urllib.parse.quote(hostname, safe="")
+        endpoints = [
+            "https://223.5.5.5/resolve?name=%s&type=A" % qname,
+            "https://223.6.6.6/resolve?name=%s&type=A" % qname,
+            "https://1.1.1.1/dns-query?name=%s&type=A" % qname,
+        ]
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        for ep in endpoints:
+            try:
+                req = urllib.request.Request(
+                    ep,
+                    headers={"Accept": "application/dns-json", "User-Agent": DEFAULT_USER_AGENT},
+                )
+                resp = opener.open(req, timeout=5.0)
+                data = json.loads(resp.read().decode("utf-8", errors="replace"))
+                for ans in data.get("Answer") or []:
+                    if int(ans.get("type", 0)) == 1 and ans.get("data"):
+                        return str(ans["data"]).strip()
+            except Exception:
+                continue
+        return ""
+
+    def _fetch_via_resolved_ip(self, url, ip_addr, redirects=3):
+        """Fetch an HTTP/HTTPS URL directly against a resolved IP preserving SNI & Host."""
+        parsed = urllib.parse.urlparse(url)
+        scheme = parsed.scheme.lower()
+        hostname = parsed.hostname
+        port = parsed.port or (443 if scheme == "https" else 80)
+        path = parsed.path or "/"
+        if parsed.query:
+            path += "?" + parsed.query
+
+        req_headers = {
+            "Host": parsed.netloc,
+            "User-Agent": DEFAULT_USER_AGENT,
+            "Accept": "*/*",
+            "Connection": "close",
+        }
+
+        if scheme == "https":
+            ctx = ssl.create_default_context()
+            raw_sock = socket.create_connection((ip_addr, port), timeout=15.0)
+            ssl_sock = ctx.wrap_socket(raw_sock, server_hostname=hostname)
+            conn = http.client.HTTPSConnection(hostname, port=port, timeout=15.0)
+            conn.sock = ssl_sock
+        else:
+            conn = http.client.HTTPConnection(ip_addr, port=port, timeout=15.0)
+
+        try:
+            conn.request("GET", path, headers=req_headers)
+            resp = conn.getresponse()
+            if resp.status in (301, 302, 303, 307, 308) and redirects > 0:
+                loc = resp.getheader("Location")
+                if loc:
+                    next_url = urllib.parse.urljoin(url, loc)
+                    next_host = urllib.parse.urlparse(next_url).hostname
+                    next_ip = ip_addr if next_host == hostname else self._resolve_host_via_doh(next_host)
+                    if next_ip:
+                        return self._fetch_via_resolved_ip(next_url, next_ip, redirects=redirects - 1)
+            raw_bytes = resp.read()
+            if resp.status >= 400:
+                raise urllib.error.HTTPError(url, resp.status, resp.reason, resp.headers, None)
+            raw_text = raw_bytes.decode("utf-8", errors="replace")
+            headers = {k.lower(): v for k, v in resp.getheaders()}
+            return raw_text, headers
+        finally:
+            try:
+                conn.close()
+            except Exception:
+                pass
+
     def _fetch_url(self, url, use_proxy=False, proxy_port=7897):
         req = urllib.request.Request(
             url,
@@ -188,11 +264,23 @@ class ProfileManager(object):
         else:
             opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
-        resp = opener.open(req, timeout=20.0)
-        raw_bytes = resp.read()
-        raw_text = raw_bytes.decode("utf-8", errors="replace")
-        headers = {k.lower(): v for k, v in resp.headers.items()}
-        return raw_text, headers
+        try:
+            resp = opener.open(req, timeout=20.0)
+            raw_bytes = resp.read()
+            raw_text = raw_bytes.decode("utf-8", errors="replace")
+            headers = {k.lower(): v for k, v in resp.headers.items()}
+            return raw_text, headers
+        except urllib.error.URLError as e:
+            msg = str(e).lower()
+            is_dns_err = isinstance(getattr(e, "reason", None), socket.gaierror) or (
+                "name resolution" in msg or "name or service not known" in msg or "getaddrinfo failed" in msg
+            )
+            if (not use_proxy) and is_dns_err:
+                host = urllib.parse.urlparse(url).hostname
+                ip_addr = self._resolve_host_via_doh(host) if host else ""
+                if ip_addr:
+                    return self._fetch_via_resolved_ip(url, ip_addr)
+            raise
 
     def import_from_url(self, url, name="", use_proxy=False, proxy_port=7897, update_interval=0):
         url = (url or "").strip()
