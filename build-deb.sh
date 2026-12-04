@@ -4,7 +4,7 @@ set -euo pipefail
 # Build a cross-Ubuntu (18.04/20.04/22.04/24.04) .deb package.
 # Usage: ./build-deb.sh [amd64|arm64]
 ARCH="${1:-$(dpkg --print-architecture 2>/dev/null || echo amd64)}"
-VERSION="1.0.0"
+VERSION="1.0.2"
 PKG_NAME="clash-tomcat"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BUILD_DIR="${SCRIPT_DIR}/dist/${PKG_NAME}_${VERSION}_${ARCH}"

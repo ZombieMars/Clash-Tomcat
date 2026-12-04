@@ -85,10 +85,10 @@
 
 ```bash
 # x86_64 (amd64)
-sudo apt update && sudo apt install -y ./clash-tomcat_1.0.0_amd64.deb
+sudo apt update && sudo apt install -y ./clash-tomcat_1.0.2_amd64.deb
 
 # ARM64 (aarch64 / Jetson / Raspberry Pi)
-sudo apt update && sudo apt install -y ./clash-tomcat_1.0.0_arm64.deb
+sudo apt update && sudo apt install -y ./clash-tomcat_1.0.2_arm64.deb
 ```
 
 ### 方式二：源码脚本安装
