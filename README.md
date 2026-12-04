@@ -25,10 +25,12 @@
 - **零编译跨版本运行**：客户端核心严格兼容 **Python 3.6+**（直接使用 Ubuntu 18.04–24.04 系统自带 Python），配合官方**静态链接 Go 版 Mihomo 内核**，不依赖宿主机 `glibc` 版本。
 - **自适应桌面图形组件**：桌面壳自动兼容 `WebKit2 4.1`（Ubuntu 24.04）与 `WebKit2 4.0`（Ubuntu 18.04 / 20.04 / 22.04），系统托盘自动适配 `AyatanaAppIndicator3` 与旧版 `AppIndicator3`；同时针对 Jetson Nano 等小屏设备（如 `640×480`）自动缩放窗口与响应式导航。
 
-### 2. 无图形化环境可用无头模式 + 纯命令行全功能控制
-- **无图形界面也能完整配置使用**：在 Ubuntu Server、Docker 容器、纯 SSH 终端或 Jetson 无头环境中，无需启动 X11/Wayland，即可：
-  - 通过 **纯命令行子命令** 直接完成：启动/停止后台服务、填写订阅 URL、查看并切换代理节点、切换代理模式（`rule` / `global` / `direct`）、开关系统代理、开关 TUN 网卡模式与常用网站测速；
-  - 或运行 **`clash-tomcat cli`** 进入交互式终端数字菜单；
+### 2. 无图形化环境可用纯命令行向导 + 无头模式
+- **纯命令行推荐入口 `clash-tomcat cli`**：在 Ubuntu Server、Docker 容器或纯 SSH 终端中，无需记忆繁杂命令，运行 **`clash-tomcat cli`** 即可：
+  - 使用 **「1) 向导启动 VPN」** 按步骤完成：订阅链接 → 代理模式 → 节点选择 → 系统代理 → 终端代理 → TUN 网卡 → 启动并测速；
+  - 每一步均支持输入 **`b` 回退上一项**、直接粘贴 URL 或回车保持当前项；
+  - 也可在主菜单选择 **单独修改任意一项**（仅改订阅 / 仅切模式 / 仅选节点 / 仅开关系统代理、终端代理或 TUN）；
+  - 如需批处理脚本化直接子命令，运行 **`clash-tomcat help`** 查看完整说明；
   - 或运行 **`clash-tomcat --headless`** 启动 Web 控制台并通过 SSH 端口转发浏览器管理。
 
 ### 3. 双架构支持（x86_64 & aarch64 / arm64）
@@ -85,10 +87,10 @@
 
 ```bash
 # x86_64 (amd64)
-sudo apt update && sudo apt install -y ./clash-tomcat_1.0.2_amd64.deb
+sudo apt update && sudo apt install -y ./clash-tomcat_1.0.3_amd64.deb
 
 # ARM64 (aarch64 / Jetson / Raspberry Pi)
-sudo apt update && sudo apt install -y ./clash-tomcat_1.0.2_arm64.deb
+sudo apt update && sudo apt install -y ./clash-tomcat_1.0.3_arm64.deb
 ```
 
 ### 方式二：源码脚本安装
@@ -106,49 +108,18 @@ chmod +x install.sh uninstall.sh build-deb.sh
 
 ## 纯命令行 / 无头模式（CLI & Headless）
 
-在没有桌面环境或通过 SSH 远程运维时，无需任何图形界面的纯命令行操作如下：
+在没有桌面环境或通过 SSH 远程运维时，纯命令行操作以 **`clash-tomcat cli`** 为核心入口：
 
 ```bash
-# 1. 启动 / 停止 / 查看后台服务状态
-clash-tomcat start                        # 后台启动无头守护进程
-clash-tomcat status                       # 查看内核、订阅、模式、系统代理、TUN 与实时速率
-clash-tomcat restart                      # 重启 Mihomo 内核
-clash-tomcat stop                         # 停止后台服务并恢复系统代理
-
-# 2. 填写 URL 导入并管理订阅
-clash-tomcat sub add "https://你的订阅链接" --name MySub
-clash-tomcat sub list                     # 列出所有订阅及流量占用
-clash-tomcat sub use MySub                # 切换启用指定订阅
-clash-tomcat sub update                   # 更新所有远程订阅
-clash-tomcat sub del MySub                # 删除订阅
-
-# 3. 查看、选择与测速代理节点（支持忽略前后空格与模糊匹配）
-clash-tomcat node list                    # 查看所有策略组和节点
-clash-tomcat node list "手动选择"          # 查看指定策略组节点
-clash-tomcat node select "手动选择" "日本 01"
-clash-tomcat node test "手动选择"          # 对策略组内全部节点测速
-
-# 4. 切换代理模式（规则 / 全局 / 直连）
-clash-tomcat mode rule                    # 规则模式
-clash-tomcat mode global                  # 全局模式
-clash-tomcat mode direct                  # 直连模式
-
-# 5. 打开或关闭系统代理 / TUN 网卡模式
-clash-tomcat proxy on                     # 开启系统代理 (GNOME/KDE + proxy.env)
-clash-tomcat proxy off                    # 关闭系统代理
-clash-tomcat tun on                       # 开启 TUN 虚拟网卡模式（接管全机流量）
-clash-tomcat tun off                      # 关闭 TUN 模式
-
-# 6. 网站连通性测试 & 实时日志
-clash-tomcat test                         # 一键测速 Google/YouTube/Apple/X/Microsoft 等
-clash-tomcat test https://github.com      # 测试指定网址
-clash-tomcat logs -n 50                   # 查看最近 50 条内核日志
-
-# 7. 进入交互式终端数字菜单（不用记子命令）
-clash-tomcat cli
+clash-tomcat cli     # 交互式向导启动 VPN（一步步引导，支持 b 回退上一项）& 单独设置任意项
+clash-tomcat help    # 需要脚本化/直接子命令时，查看全部详细命令说明
 ```
 
-如果仍希望通过浏览器操作无头服务器，可在本地执行 SSH 端口转发：
+`clash-tomcat cli` 主菜单功能一览：
+1. **向导启动 VPN**：依次引导配置 `订阅 URL` -> `代理模式 (rule/global/direct)` -> `选择节点` -> `系统代理 (桌面/浏览器)` -> `终端代理 (git/pip/curl + ~/.bashrc)` -> `TUN 网卡` -> `启动并测速`（带终端彩色区分，全程支持 `b` 返回上一项、`q` 返回主菜单）。
+2. **单独设置某一项**：无需走完整向导，直接按编号单独调整订阅、模式、节点（含测速）、系统代理、终端代理、TUN 模式、启停服务或网站连通测速。
+
+如果希望通过浏览器操作无头服务器，可在本地执行 SSH 端口转发后运行 `clash-tomcat --headless`：
 
 ```bash
 ssh -L 19098:127.0.0.1:19098 user@ubuntu-server
@@ -166,10 +137,13 @@ clash-tomcat --headless  # 前台运行纯无头 Web 服务
 clash-tomcat --browser   # 使用系统默认浏览器打开界面
 ```
 
-在终端中让 `curl` / `git` / `apt` / `pip` 走代理：
+在终端中让 `curl` / `git` / `apt` / `pip` 走代理（手动执行或加入 `~/.bashrc` 后，每次加载都会自动以双行彩色形式提示当前 VPN 与终端代理生效状态）：
 
 ```bash
 source ~/.config/clash-tomcat/proxy.env
+# 输出示例：
+# [Clash Tomcat] VPN: 运行中 | 订阅: huahe | 模式: rule | 节点: ... | 系统代理: ON | TUN: OFF
+#   [终端代理] 已启用 -> 127.0.0.1:7897 (已对当前终端的 git clone / pip / curl / wget / apt 等命令生效)
 ```
 
 ---

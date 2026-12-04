@@ -31,6 +31,7 @@ DEFAULT_SETTINGS = {
     "external_controller": "127.0.0.1:9097",
     "external_secret": "",
     "system_proxy": False,
+    "terminal_proxy": False,
     "tun_enable": False,
     "tun_stack": "mixed",
     "tun_strict_route": True,

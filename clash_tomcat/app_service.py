@@ -9,7 +9,7 @@ from .config import get_app_dirs, load_settings, save_settings, write_runtime_co
 from .core_manager import CoreManager
 from .mihomo_api import MihomoApiError, MihomoClient
 from .profile_manager import ProfileManager
-from .system_proxy import apply_system_proxy, get_system_proxy_status, set_auto_launch
+from .system_proxy import apply_system_proxy, get_system_proxy_status, set_auto_launch, write_proxy_env_file
 
 
 class AppService(object):
@@ -80,9 +80,17 @@ class AppService(object):
         else:
             self.core.append_log("warning", "Mihomo core binary not found; please install or download it in Settings")
 
+        term_proxy = bool(self.settings.get("terminal_proxy"))
         if self.settings.get("system_proxy"):
             apply_system_proxy(
                 True,
+                port=self.settings.get("mixed_port", 7897),
+                bypass_list=self.settings.get("bypass_list"),
+                dirs=self.dirs,
+            )
+        else:
+            write_proxy_env_file(
+                term_proxy,
                 port=self.settings.get("mixed_port", 7897),
                 bypass_list=self.settings.get("bypass_list"),
                 dirs=self.dirs,
@@ -92,6 +100,13 @@ class AppService(object):
         self._stop_event.set()
         if self.settings.get("system_proxy"):
             apply_system_proxy(False, dirs=self.dirs)
+        elif not os.path.exists(self.dirs["proxy_env_file"]):
+            write_proxy_env_file(
+                False,
+                port=self.settings.get("mixed_port", 7897),
+                bypass_list=self.settings.get("bypass_list"),
+                dirs=self.dirs,
+            )
         self.core.stop()
 
     def request_quit(self):
@@ -239,6 +254,13 @@ class AppService(object):
                 bypass_list=self.settings.get("bypass_list"),
                 dirs=self.dirs,
             )
+            if (not enabled) and self.settings.get("terminal_proxy"):
+                write_proxy_env_file(
+                    True,
+                    port=self.settings.get("mixed_port", 7897),
+                    bypass_list=self.settings.get("bypass_list"),
+                    dirs=self.dirs,
+                )
             self.settings["system_proxy"] = enabled
             save_settings(self.settings, self.dirs)
             self.core.append_log("info", "System proxy %s" % ("enabled" if enabled else "disabled"))
@@ -323,6 +345,20 @@ class AppService(object):
                 )
             elif "system_proxy" in patch and not self.settings.get("system_proxy"):
                 apply_system_proxy(False, dirs=self.dirs)
+                if self.settings.get("terminal_proxy"):
+                    write_proxy_env_file(
+                        True,
+                        port=self.settings.get("mixed_port", 7897),
+                        bypass_list=self.settings.get("bypass_list"),
+                        dirs=self.dirs,
+                    )
+            elif "terminal_proxy" in patch or (self.settings.get("terminal_proxy") and ("mixed_port" in patch or "bypass_list" in patch)):
+                write_proxy_env_file(
+                    bool(self.settings.get("terminal_proxy") or self.settings.get("system_proxy")),
+                    port=self.settings.get("mixed_port", 7897),
+                    bypass_list=self.settings.get("bypass_list"),
+                    dirs=self.dirs,
+                )
 
         self._notify_state()
         return dict(self.settings)

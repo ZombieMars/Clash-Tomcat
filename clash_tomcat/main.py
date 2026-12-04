@@ -20,17 +20,15 @@ def parse_args(argv=None):
         prog="clash-tomcat",
         description="%s v%s - Mihomo (Clash.Meta) Proxy Client for Ubuntu" % (__app_name__, __version__),
         epilog=(
-            "CLI subcommands (for headless/SSH control):\n"
-            "  start | stop | restart | status | cli\n"
-            "  sub {list,add,use,update,del} | mode [rule|global|direct]\n"
-            "  proxy [on|off|status] | tun [on|off|status]\n"
-            "  node {list,select,test} | test [url] | logs"
+            "Pure CLI (recommended):\n"
+            "  clash-tomcat cli   Step-by-step VPN setup wizard & single-item settings\n"
+            "  clash-tomcat help  Show detailed CLI commands"
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     parser.add_argument("--headless", action="store_true", help="Run without GTK window (Web UI only)")
-    parser.add_argument("--cli", action="store_true", help="Launch interactive terminal configuration menu")
-    parser.add_argument("--browser", action="store_true", help="Open Web UI in default web browser instead of WebKit2")
+    parser.add_argument("--cli", action="store_true", help="Launch interactive CLI (clash-tomcat cli)")
+    parser.add_argument("--browser", action="store_true", help="Open Web UI in default web browser")
     parser.add_argument("--silent", action="store_true", help="Start minimized to system tray")
     parser.add_argument("--port", type=int, default=0, help="Override local Web UI port")
     parser.add_argument("--version", action="store_true", help="Print version and exit")
@@ -96,7 +94,7 @@ def main(argv=None):
             except KeyboardInterrupt:
                 pass
     else:
-        print("%s v%s running at: %s" % (__app_name__, __version__, url))
+        print("%s v%s running at: %s (Pure CLI: clash-tomcat cli)" % (__app_name__, __version__, url))
         if args.browser and (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
             try:
                 webbrowser.open(url)
